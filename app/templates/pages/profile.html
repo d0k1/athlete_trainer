@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Профиль атлета — Digital Trainer{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold text-blue-400 mb-6">🏃 Профиль атлета</h1>
+
+    {% if saved %}
+    <div class="bg-green-900/30 border border-green-600/50 rounded p-4 mb-6 text-green-400">
+        ✅ Профиль сохранён!
+    </div>
+    {% endif %}
+
+    {% if not athlete %}
+    <div class="bg-yellow-900/30 border border-yellow-600/50 rounded p-4 mb-6 text-yellow-400">
+        ⚠️ Создайте профиль для начала работы. Все данные привязываются к профилю атлета.
+    </div>
+    {% endif %}
+
+    <form method="post" action="/api/profile" class="card p-6 space-y-4">
+        <!-- Basic Info -->
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Имя</label>
+                <input type="text" name="name" value="{{ athlete.name if athlete else '' }}" required
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Дата рождения</label>
+                <input type="date" name="date_of_birth"
+                       value="{{ athlete.date_of_birth.isoformat() if athlete else '' }}" required
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+        </div>
+
+        <!-- Heart Rate -->
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Макс. ЧСС (уд/мин)</label>
+                <input type="number" name="max_heart_rate" min="150" max="220"
+                       value="{{ athlete.max_heart_rate if athlete else '190' }}" required
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">ЧСС покоя (уд/мин)</label>
+                <input type="number" name="resting_heart_rate" min="30" max="100"
+                       value="{{ athlete.resting_heart_rate if athlete else '60' }}" required
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Лактатный порог ЧСС</label>
+                <input type="number" name="lactate_threshold_hr" min="100" max="220"
+                       value="{{ athlete.lactate_threshold_hr if athlete else '' }}"
+                       placeholder="опционально"
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+        </div>
+
+        <!-- Performance -->
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">VO2max</label>
+                <input type="number" name="vo2max" step="0.1" min="20" max="90"
+                       value="{{ athlete.vo2max if athlete else '' }}"
+                       placeholder="опционально"
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">FTP (Ватты)</label>
+                <input type="number" name="ftp_watts" min="50" max="500"
+                       value="{{ athlete.ftp_watts if athlete else '' }}"
+                       placeholder="опционально"
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+        </div>
+
+        <!-- Training Goal -->
+        <div>
+            <label class="block text-sm text-gray-400 mb-1">Тренировочная цель</label>
+            <select name="training_goal" required
+                    class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+                <option value="general_fitness" {% if athlete and athlete.training_goal.value == 'general_fitness' %}selected{% endif %}>Общая физическая подготовка</option>
+                <option value="5k" {% if athlete and athlete.training_goal.value == 'km5' %}selected{% endif %}>5 км</option>
+                <option value="10k" {% if athlete and athlete.training_goal.value == 'km10' %}selected{% endif %}>10 км</option>
+                <option value="half_marathon" {% if athlete and athlete.training_goal.value == 'half_marathon' %}selected{% endif %}>Полумарафон</option>
+                <option value="marathon" {% if athlete and athlete.training_goal.value == 'marathon' %}selected{% endif %}>Марафон</option>
+            </select>
+        </div>
+
+        <!-- Race -->
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Целевой забег</label>
+                <input type="text" name="target_race"
+                       value="{{ athlete.target_race if athlete else '' }}"
+                       placeholder="например, Московский марафон"
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+            <div>
+                <label class="block text-sm text-gray-400 mb-1">Дата целевого забега</label>
+                <input type="date" name="target_race_date"
+                       value="{{ athlete.target_race_date.isoformat() if athlete and athlete.target_race_date else '' }}"
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+            </div>
+        </div>
+
+        <!-- Volume -->
+        <div>
+            <label class="block text-sm text-gray-400 mb-1">Целевой недельный объём (часов)</label>
+            <input type="number" name="weekly_hours_target" step="0.5" min="1" max="40"
+                   value="{{ athlete.weekly_hours_target if athlete else '10' }}" required
+                   class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white">
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600 px-4 py-3 rounded hover:bg-blue-700 text-white font-bold">
+            {{ 'Обновить профиль' if athlete else 'Создать профиль' }}
+        </button>
+    </form>
+
+    <!-- HR Zones Reference -->
+    <div class="card p-4 mt-6">
+        <h2 class="text-lg font-bold text-gray-300 mb-3">📊 Пульсовые зоны (5 зон)</h2>
+        <div class="grid grid-cols-5 gap-2 text-xs">
+            <div class="text-center p-2 rounded" style="background: rgba(100,200,100,0.1);">
+                <div class="text-green-400 font-bold">Z1</div>
+                <div class="text-gray-400">50-60%</div>
+                <div class="text-gray-500">Восстановление</div>
+            </div>
+            <div class="text-center p-2 rounded" style="background: rgba(100,150,255,0.1);">
+                <div class="text-blue-400 font-bold">Z2</div>
+                <div class="text-gray-400">60-70%</div>
+                <div class="text-gray-500">Аэробная</div>
+            </div>
+            <div class="text-center p-2 rounded" style="background: rgba(255,200,50,0.1);">
+                <div class="text-yellow-400 font-bold">Z3</div>
+                <div class="text-gray-400">70-80%</div>
+                <div class="text-gray-500">Марафон</div>
+            </div>
+            <div class="text-center p-2 rounded" style="background: rgba(255,150,50,0.1);">
+                <div class="text-orange-400 font-bold">Z4</div>
+                <div class="text-gray-400">80-90%</div>
+                <div class="text-gray-500">Порог</div>
+            </div>
+            <div class="text-center p-2 rounded" style="background: rgba(255,80,80,0.1);">
+                <div class="text-red-400 font-bold">Z5</div>
+                <div class="text-gray-400">90-100%</div>
+                <div class="text-gray-500">Максимум</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
