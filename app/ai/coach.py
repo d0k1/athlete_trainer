@@ -37,14 +37,10 @@ def get_litellm_client():
 
 async def analyze_with_llm(
     prompt: str,
-    response_model: type,
     model: str = "gpt-4o-mini",
-    stream: bool = True,
-) -> AsyncIterator[str] | tuple:
+) -> AsyncIterator[str]:
     """
-    Send a prompt to LLM via litellm and yield streaming response.
-
-    Returns SSE stream if stream=True, otherwise returns parsed response.
+    Send a prompt to LLM via litellm and yield streaming SSE tokens.
     """
     litellm = get_litellm_client()
     if litellm is None:
@@ -58,45 +54,19 @@ async def analyze_with_llm(
         api_key = settings.anthropic_api_key
 
     try:
-        if stream:
-            # Streaming response
-            response = await litellm.acompletion(
-                model=model,
-                messages=[{"role": "user", "content": prompt}],
-                api_key=api_key,
-                stream=True,
-            )
-            return _stream_response(response)
-        else:
-            # Non-streaming with instructor
-            import instructor
-            client = instructor.from_litellm(litellm.acompletion)
-
-            def completion(messages, **kwargs):
-                return client.chat.completions.create(
-                    model=model,
-                    messages=messages,
-                    api_key=api_key,
-                    **kwargs,
-                )
-
-            response = await instructor acompletion(
-                model=model,
-                messages=[{"role": "user", "content": prompt}],
-                response_model=response_model,
-            )
-            return None, response
+        response = await litellm.acompletion(
+            model=model,
+            messages=[{"role": "user", "content": prompt}],
+            api_key=api_key,
+            stream=True,
+        )
+        async for chunk in response:
+            if chunk.choices and chunk.choices[0].delta.content:
+                content = chunk.choices[0].delta.content
+                yield f"data: {json.dumps({'token': content})}\n\n"
+        yield "data: {\"done\": true}\n\n"
     except Exception as e:
-        raise RuntimeError(f"LLM call failed: {e}")
-
-
-async def _stream_response(response) -> AsyncIterator[str]:
-    """Yield chunks from a streaming LLM response."""
-    async for chunk in response:
-        if chunk.choices and chunk.choices[0].delta.content:
-            content = chunk.choices[0].delta.content
-            yield f"data: {json.dumps({'token': content})}\n\n"
-    yield "data: {\"done\": true}\n\n"
+        yield f"data: {json.dumps({'error': str(e)})}\n\n"
 
 
 async def analyze_daily(
