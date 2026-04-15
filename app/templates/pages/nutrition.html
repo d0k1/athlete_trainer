@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Питание — Digital Trainer{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-yellow-400 mb-6">🥗 Питание и гидратация</h1>
+
+    <div class="grid grid-cols-3 gap-4 mb-6">
+        <!-- Daily summary cards -->
+        <div class="card p-4 text-center">
+            <div class="text-xs text-gray-500 uppercase mb-1">Калории</div>
+            <div class="text-3xl font-bold text-orange-400">{{ "%.0f"|format(total_calories) if total_calories else 0 }}</div>
+            <div class="text-xs text-gray-500">ккал сегодня</div>
+        </div>
+        <div class="card p-4 text-center">
+            <div class="text-xs text-gray-500 uppercase mb-1">Белок</div>
+            <div class="text-3xl font-bold text-red-400">{{ "%.1f"|format(total_protein) if total_protein else 0 }}г</div>
+            <div class="text-xs text-gray-500">цель: 120г</div>
+        </div>
+        <div class="card p-4 text-center">
+            <div class="text-xs text-gray-500 uppercase mb-1">Вода</div>
+            <div class="text-3xl font-bold text-blue-400">{{ hydration.water_ml if hydration else 0 }}мл</div>
+            <div class="text-xs text-gray-500">из 2500мл</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 mb-6">
+        <!-- Add food form -->
+        <div class="card p-4">
+            <h2 class="text-lg font-bold text-green-400 mb-3">➕ Добавить еду</h2>
+            <form hx-post="/api/nutrition/log" hx-swap="none"
+                  onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='Добавление...'">
+                <div class="mb-2">
+                    <label class="text-xs text-gray-400">Поиск</label>
+                    <input type="text" id="food-search" name="q" placeholder="Начните вводить название..."
+                           class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white text-sm"
+                           hx-get="/api/nutrition/search"
+                           hx-trigger="keyup changed delay:300ms"
+                           hx-target="#search-results"
+                           hx-vals="js:{q: document.getElementById('food-search').value}">
+                    <div id="search-results" class="mt-1 text-xs text-gray-400"></div>
+                </div>
+                <div class="mb-2">
+                    <label class="text-xs text-gray-400">Название</label>
+                    <input type="text" name="food_name" required
+                           class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white text-sm">
+                </div>
+                <input type="hidden" name="food_id" value="">
+                <div class="grid grid-cols-4 gap-2 mb-2">
+                    <div>
+                        <label class="text-xs text-gray-400">Ккал</label>
+                        <input type="number" name="calories" step="1" required
+                               class="w-full bg-gray-800 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400">Белок</label>
+                        <input type="number" name="protein_g" step="0.1" required
+                               class="w-full bg-gray-800 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400">Угл</label>
+                        <input type="number" name="carbs_g" step="0.1" required
+                               class="w-full bg-gray-800 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400">Жиры</label>
+                        <input type="number" name="fat_g" step="0.1" required
+                               class="w-full bg-gray-800 border border-gray-600 rounded px-2 py-1 text-white text-sm">
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="text-xs text-gray-400">Приём пищи</label>
+                    <select name="meal_type" class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white text-sm">
+                        <option value="breakfast">Завтрак</option>
+                        <option value="lunch">Обед</option>
+                        <option value="dinner">Ужин</option>
+                        <option value="snack">Перекус</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-green-600 px-4 py-2 rounded hover:bg-green-700 text-white">
+                    Добавить
+                </button>
+            </form>
+        </div>
+
+        <!-- Hydration -->
+        <div class="card p-4">
+            <h2 class="text-lg font-bold text-blue-400 mb-3">💧 Гидратация</h2>
+            <div class="mb-4">
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-400">Выпито</span>
+                    <span class="text-white">{{ hydration.water_ml if hydration else 0 }}мл</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div class="bg-blue-500 h-2 rounded-full" style="width: {{ ((hydration.water_ml / 2500) * 100) if hydration else 0 }}%;"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1">цель: 2500мл</div>
+            </div>
+            <form hx-post="/api/nutrition/hydration" hx-swap="none"
+                  onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').textContent='Добавление...'">
+                <div class="mb-2">
+                    <label class="text-xs text-gray-400">Добавить воды (мл)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" class="bg-blue-600/30 hover:bg-blue-600/50 px-3 py-2 rounded text-sm" onclick="this.parentElement.parentElement.querySelector('input').value = 250">+250мл</button>
+                        <button type="button" class="bg-blue-600/30 hover:bg-blue-600/50 px-3 py-2 rounded text-sm" onclick="this.parentElement.parentElement.querySelector('input').value = 500">+500мл</button>
+                        <button type="button" class="bg-blue-600/30 hover:bg-blue-600/50 px-3 py-2 rounded text-sm" onclick="this.parentElement.parentElement.querySelector('input').value = 750">+750мл</button>
+                    </div>
+                </div>
+                <input type="number" name="water_ml" placeholder="мл" required min="1"
+                       class="w-full bg-gray-800 border border-gray-600 rounded px-3 py-2 text-white text-sm mb-2">
+                <button type="submit" class="w-full bg-blue-600 px-4 py-2 rounded hover:bg-blue-700 text-white">
+                    Добавить воду
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Today's food log -->
+    <div class="card p-4">
+        <h2 class="text-lg font-bold text-gray-300 mb-3">📋 Дневник питания — {{ today.strftime("%d %b") }}</h2>
+        {% if nutrition_logs %}
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-gray-500 text-xs uppercase">
+                    <th class="text-left py-1">Приём</th>
+                    <th class="text-left py-1">Еда</th>
+                    <th class="text-right py-1">Ккал</th>
+                    <th class="text-right py-1">Б</th>
+                    <th class="text-right py-1">У</th>
+                    <th class="text-right py-1">Ж</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in nutrition_logs %}
+                <tr class="border-t border-gray-700/50">
+                    <td class="py-1 text-gray-400">{{ {"breakfast": "Завтрак", "lunch": "Обед", "dinner": "Ужин", "snack": "Перекус"}[log.meal_type] }}</td>
+                    <td class="py-1 text-white">{{ log.food_name }}</td>
+                    <td class="py-1 text-right text-orange-400">{{ "%.0f"|format(log.calories) }}</td>
+                    <td class="py-1 text-right text-red-400">{{ "%.1f"|format(log.protein_g) }}г</td>
+                    <td class="py-1 text-right text-yellow-400">{{ "%.1f"|format(log.carbs_g) }}г</td>
+                    <td class="py-1 text-right text-purple-400">{{ "%.1f"|format(log.fat_g) }}г</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-gray-500 text-sm">Нет записей. Добавьте еду или синхронизируйте FatSecret.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
