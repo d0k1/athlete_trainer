@@ -1,0 +1,46 @@
+# Environment and secrets
+.env
+.env.local
+
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Database
+*.sqlite3
+*.db
+
+# ChromaDB
+data/chromadb/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+
+# uv
+uv.lock
+
+# Alembic
+*.pyc
+*.pyo
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
