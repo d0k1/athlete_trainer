@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}AI Анализ — Digital Trainer{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <h1 class="text-2xl font-bold text-purple-400 mb-6">🧠 AI Анализ</h1>
+
+    {% if not athlete %}
+    <div class="card p-6 text-center text-yellow-400">
+        Создайте профиль атлета для использования AI-анализа.
+        <a href="/profile" class="underline ml-2">Создать профиль</a>
+    </div>
+    {% else %}
+
+    <!-- Analysis Actions -->
+    <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="card p-4">
+            <h2 class="text-lg font-bold text-green-400 mb-3">📊 Ежедневный анализ</h2>
+            <p class="text-sm text-gray-400 mb-3">
+                Анализ готовности, восстановления, рекомендации по нагрузке и питанию.
+            </p>
+            <button id="btn-daily-analysis"
+                    class="w-full bg-green-600 px-4 py-2 rounded hover:bg-green-700 text-white"
+                    hx-get="/analysis/daily"
+                    hx-swap="none"
+                    onclick="startDailyAnalysis()">
+                Запустить анализ готовности
+            </button>
+            <div id="daily-analysis-result" class="mt-3 text-sm text-gray-400"></div>
+        </div>
+
+        <div class="card p-4">
+            <h2 class="text-lg font-bold text-blue-400 mb-3">📅 План тренировок</h2>
+            <p class="text-sm text-gray-400 mb-3">
+                Генерация плана тренировок на неделю с учётом периодзации.
+            </p>
+            <button id="btn-weekly-plan"
+                    class="w-full bg-blue-600 px-4 py-2 rounded hover:bg-blue-700 text-white"
+                    hx-get="/analysis/weekly/stream"
+                    hx-swap="none"
+                    onclick="startWeeklyPlan()">
+                Сгенерировать план на неделю
+            </button>
+            <div id="weekly-plan-result" class="mt-3 text-sm text-gray-400"></div>
+        </div>
+    </div>
+
+    <!-- Recovery Summary -->
+    <div id="recovery-summary" class="card p-4 mb-6 hidden">
+        <h2 class="text-lg font-bold text-purple-400 mb-3">📈 Состояние восстановления</h2>
+        <div id="recovery-content" class="text-sm text-gray-300"></div>
+    </div>
+
+    <!-- Streaming Response -->
+    <div class="card p-4 mb-6">
+        <div class="flex justify-between items-center mb-3">
+            <h2 class="text-lg font-bold text-gray-300">💬 AI Ответ</h2>
+            <span id="analysis-status" class="text-xs text-gray-500"></span>
+        </div>
+        <div id="ai-response" class="text-sm text-gray-300 whitespace-pre-wrap font-mono bg-gray-900/50 rounded p-3 min-h-[200px] max-h-[500px] overflow-y-auto"></div>
+    </div>
+
+    {% endif %}
+
+    <!-- Analysis History -->
+    {% if analyses %}
+    <div class="card p-4">
+        <h2 class="text-lg font-bold text-gray-300 mb-3">📜 История анализов</h2>
+        <div class="space-y-3">
+            {% for a in analyses[:10] %}
+            <div class="border-b border-gray-700/30 pb-3">
+                <div class="flex justify-between text-sm">
+                    <span class="text-purple-400">{{ a.analysis_type.value }}</span>
+                    <span class="text-gray-500">{{ a.created_at.strftime("%d %b %Y %H:%M") }}</span>
+                </div>
+                {% if a.training_load_advice %}
+                <div class="text-xs text-gray-400 mt-1">{{ a.training_load_advice[:200] }}...</div>
+                {% endif %}
+                {% if a.sources %}
+                <div class="text-xs text-gray-500 mt-1">
+                    Источников: {{ a.sources|length }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+let currentEventSource = null;
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function startDailyAnalysis() {
+    const btn = document.getElementById('btn-daily-analysis');
+    const response = document.getElementById('ai-response');
+    const status = document.getElementById('analysis-status');
+    const recoverySummary = document.getElementById('recovery-summary');
+
+    btn.disabled = true;
+    btn.textContent = 'Анализ...';
+    response.textContent = '';
+    status.textContent = 'Анализируем...';
+    recoverySummary.classList.add('hidden');
+
+    if (currentEventSource) {
+        currentEventSource.close();
+    }
+
+    currentEventSource = new EventSource('/analysis/daily');
+
+    currentEventSource.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+
+        if (data.type === 'recovery') {
+            recoverySummary.classList.remove('hidden');
+            const rc = document.getElementById('recovery-content');
+            const d = data.data;
+            let warningsHtml = '';
+            if (d.warnings && d.warnings.length > 0) {
+                warningsHtml = '<div class="mt-2 text-yellow-400">' + escapeHtml(d.warnings.join(', ')) + '</div>';
+            }
+            rc.innerHTML = `
+                <div class="grid grid-cols-4 gap-4 text-center">
+                    <div><div class="text-2xl font-bold text-green-400">${escapeHtml(String(d.readiness_score))}</div><div class="text-xs text-gray-500">Готовность</div></div>
+                    <div><div class="text-2xl font-bold text-blue-400">${escapeHtml(String(d.avg_sleep_hours))}ч</div><div class="text-xs text-gray-500">Сон средний</div></div>
+                    <div><div class="text-2xl font-bold text-purple-400">${escapeHtml(String(d.avg_hrv))}</div><div class="text-xs text-gray-500">HRV средний</div></div>
+                    <div><div class="text-2xl font-bold text-yellow-400">${escapeHtml(String(d.hrv_trend))}</div><div class="text-xs text-gray-500">HRV тренд</div></div>
+                </div>
+                ${warningsHtml}
+            `;
+        } else if (data.token) {
+            response.textContent += data.token;
+            response.scrollTop = response.scrollHeight;
+        } else if (data.done) {
+            currentEventSource.close();
+            currentEventSource = null;
+            btn.disabled = false;
+            btn.textContent = 'Запустить анализ готовности';
+            status.textContent = 'Готово';
+        } else if (data.error) {
+            response.textContent = 'Ошибка: ' + data.error;
+            currentEventSource.close();
+            currentEventSource = null;
+            btn.disabled = false;
+            btn.textContent = 'Запустить анализ готовности';
+        }
+    };
+
+    currentEventSource.onerror = function() {
+        currentEventSource.close();
+        currentEventSource = null;
+        btn.disabled = false;
+        btn.textContent = 'Запустить анализ готовности';
+        status.textContent = 'Ошибка соединения';
+    };
+}
+
+function startWeeklyPlan() {
+    const btn = document.getElementById('btn-weekly-plan');
+    const response = document.getElementById('ai-response');
+    const status = document.getElementById('analysis-status');
+
+    btn.disabled = true;
+    btn.textContent = 'Генерация...';
+    response.textContent = '';
+    status.textContent = 'Генерируем план...';
+
+    if (currentEventSource) {
+        currentEventSource.close();
+    }
+
+    currentEventSource = new EventSource('/analysis/weekly/stream');
+
+    currentEventSource.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+
+        if (data.token) {
+            response.textContent += data.token;
+            response.scrollTop = response.scrollHeight;
+        } else if (data.done) {
+            currentEventSource.close();
+            currentEventSource = null;
+            btn.disabled = false;
+            btn.textContent = 'Сгенерировать план на неделю';
+            status.textContent = 'Готово';
+        } else if (data.error) {
+            response.textContent = 'Ошибка: ' + data.error;
+            currentEventSource.close();
+            currentEventSource = null;
+            btn.disabled = false;
+            btn.textContent = 'Сгенерировать план на неделю';
+        }
+    };
+
+    currentEventSource.onerror = function() {
+        currentEventSource.close();
+        currentEventSource = null;
+        btn.disabled = false;
+        btn.textContent = 'Сгенерировать план на неделю';
+        status.textContent = 'Ошибка соединения';
+    };
+}
+</script>
+{% endblock %}
