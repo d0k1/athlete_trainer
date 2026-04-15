@@ -1,0 +1,28 @@
+<div class="card p-4" id="ai-recommendation">
+    <div class="flex justify-between items-center mb-3">
+        <span class="text-purple-400 font-bold">🧠 AI Рекомендация</span>
+        {% if analysis %}
+        <span class="text-xs text-gray-500">{{ analysis.created_at.strftime("%d %b %H:%M") }}</span>
+        {% endif %}
+    </div>
+    {% if analysis %}
+    <div class="text-sm text-gray-300 space-y-2">
+        {% if analysis.training_load_advice %}
+        <div>{{ analysis.training_load_advice }}</div>
+        {% endif %}
+        {% if analysis.hydration_advice %}
+        <div class="text-gray-400">Гидратация: <span class="text-blue-400">{{ analysis.hydration_advice }}</span></div>
+        {% endif %}
+        {% if analysis.sources %}
+        <div class="mt-2 pt-2 border-t border-gray-700">
+            <div class="text-xs text-gray-500">Источники:</div>
+            {% for source in analysis.sources[:2] %}
+            <div class="text-xs text-gray-400">[{{ loop.index }}] {{ source.title }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="text-gray-500 text-sm">Запустите анализ для получения рекомендаций</div>
+    {% endif %}
+</div>

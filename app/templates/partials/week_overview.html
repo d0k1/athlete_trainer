@@ -1,0 +1,20 @@
+<div class="card p-4" id="week-overview">
+    <div class="flex justify-between items-center mb-3">
+        <span class="text-green-400 font-bold">🏃 Неделя</span>
+        <span class="text-xs text-gray-500">{{ week_ago.strftime("%d %b") }} — {{ today.strftime("%d %b") }}</span>
+    </div>
+    <div class="grid grid-cols-7 gap-2 text-xs">
+        {% for day_name, workout in week_days.items() %}
+        <div class="text-center p-2 rounded"
+             style="background: {% if workout %}{% if workout.type == 'easy' %}rgba(72,187,120,0.2){% elif workout.type == 'tempo' %}rgba(251,146,60,0.2){% elif workout.type == 'interval' %}rgba(239,68,68,0.2){% elif workout.type == 'long' %}rgba(139,92,246,0.2){% else %}rgba(255,255,255,0.05){% endif %}{% else %}rgba(255,255,255,0.03){% endif %};">
+            <div class="text-gray-500 mb-1">{{ day_name }}</div>
+            {% if workout %}
+            <div class="text-gray-200">{{ workout.title or workout.type|capitalize }}</div>
+            <div class="text-gray-500">{{ workout.target_distance_km or '' }}км</div>
+            {% else %}
+            <div class="text-gray-600">—</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>

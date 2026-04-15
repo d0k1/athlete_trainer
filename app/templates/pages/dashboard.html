@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Digital Trainer{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Top metric cards -->
+    <div class="grid grid-cols-4 gap-4 mb-6">
+        {% if health %}
+        <div class="card p-4 text-center">
+            <div class="text-xs text-gray-500 uppercase mb-1">Готовность</div>
+            <div class="text-3xl font-bold" style="color: #50c878;">{{ health.training_readiness or 0 }}</div>
+            <div class="text-xs text-gray-500">из 100</div>
+        </div>
+        <div class="card p-4 text-center">
+            <div class="text-xs text-gray-500 uppercase mb-1">Сон</div>
+            <div class="text-3xl font-bold" style="color: #4a9eff;">{{ (health.total_sleep_min or 0) // 60 }}ч {{ (health.total_sleep_min or 0) % 60 }}м</div>
+            <div class="text-xs text-gray-500">Deep: {{ (health.deep_sleep_min or 0) // 60 }}ч</div>
+        </div>
+        <div class="card p-4 text-center">
+            <div class="text-xs text-gray-500 uppercase mb-1">HRV (RMSSD)</div>
+            <div class="text-3xl font-bold" style="color: #c084fc;">{{ "%.1f"|format(health.hrv_rmssd or 0) }} мс</div>
+            <div class="text-xs text-gray-500">ЧСС покоя: {{ health.resting_hr or 0 }}</div>
+        </div>
+        <div class="card p-4 text-center">
+            <div class="text-xs text-gray-500 uppercase mb-1">Body Battery</div>
+            <div class="text-3xl font-bold" style="color: #ffd700;">{{ health.body_battery or 0 }}</div>
+            <div class="text-xs text-gray-500">Стресс: {{ health.stress_score or 0 }}</div>
+        </div>
+        {% else %}
+        <div class="col-span-4 card p-8 text-center text-gray-500">
+            <p>Нет данных о здоровье. <a href="/sync" class="text-blue-400 hover:underline">Синхронизируйте Garmin</a> или <a href="/profile" class="text-green-400 hover:underline">настройте профиль</a>.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Middle: workout + AI recommendation -->
+    <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="card p-4">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-red-400 font-bold">Сегодня: {{ today_workout.title if today_workout else "Нет тренировки" }}</span>
+                <span class="text-xs text-gray-500">{{ today.strftime("%a, %d %b") }}</span>
+            </div>
+            {% if today_workout %}
+            <div class="text-sm text-gray-400 space-y-1">
+                <div>🎯 Пульсовая зона: <span class="text-yellow-400">Z{{ today_workout.target_hr_zone }}</span></div>
+                <div>⏱ Целевой темп: <span class="text-yellow-400">{{ today_workout.target_pace_min or "—" }} мин/км</span></div>
+                <div>📏 Дистанция: <span class="text-gray-300">{{ today_workout.target_distance_km or "—" }} км</span></div>
+                <div>⏰ Длительность: <span class="text-gray-300">{{ today_workout.target_duration_min or "—" }} мин</span></div>
+            </div>
+            {% else %}
+            <div class="text-gray-500 text-sm">Запланируйте тренировку</div>
+            {% endif %}
+        </div>
+
+        <div class="card p-4">
+            <div class="flex justify-between items-center mb-3">
+                <span class="text-purple-400 font-bold">🧠 AI Рекомендация</span>
+                {% if analysis %}
+                <span class="text-xs text-gray-500">{{ analysis.created_at.strftime("%d %b %H:%M") }}</span>
+                {% endif %}
+            </div>
+            {% if analysis %}
+            <div class="text-sm text-gray-300 space-y-2">
+                {% if analysis.training_load_advice %}
+                <div>{{ analysis.training_load_advice }}</div>
+                {% endif %}
+                {% if analysis.hydration_advice %}
+                <div class="text-gray-400">Гидратация: <span class="text-blue-400">{{ analysis.hydration_advice }}</span></div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="text-gray-500 text-sm">Запустите анализ для получения рекомендаций</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bottom: week overview -->
+    <div class="card p-4">
+        <div class="flex justify-between items-center mb-3">
+            <span class="text-green-400 font-bold">🏃 Неделя</span>
+            <span class="text-xs text-gray-500">{{ week_ago.strftime("%d %b") }} — {{ today.strftime("%d %b") }}</span>
+        </div>
+        <div class="grid grid-cols-7 gap-2 text-xs">
+            {% for day_name in ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"] %}
+            <div class="text-center p-2 rounded" style="background: rgba(255,255,255,0.03);">
+                <div class="text-gray-500 mb-1">{{ day_name }}</div>
+                <div class="text-gray-600">—</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

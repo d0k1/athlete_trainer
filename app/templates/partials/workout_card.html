@@ -1,0 +1,16 @@
+<div class="card p-4" id="workout-card">
+    <div class="flex justify-between items-center mb-3">
+        <span class="text-red-400 font-bold">Сегодня: {{ workout.title if workout else "Нет тренировки" }}</span>
+        <span class="text-xs text-gray-500">{{ date.strftime("%a, %d %b") }}</span>
+    </div>
+    {% if workout %}
+    <div class="text-sm text-gray-400 space-y-1">
+        <div>🎯 Пульсовая зона: <span class="text-yellow-400">Z{{ workout.target_hr_zone }}</span></div>
+        <div>⏱ Целевой темп: <span class="text-yellow-400">{{ workout.target_pace_min or "—" }} мин/км</span></div>
+        <div>📏 Дистанция: <span class="text-gray-300">{{ workout.target_distance_km or "—" }} км</span></div>
+        <div>⏰ Длительность: <span class="text-gray-300">{{ workout.target_duration_min or "—" }} мин</span></div>
+    </div>
+    {% else %}
+    <div class="text-gray-500 text-sm">Запланируйте тренировку</div>
+    {% endif %}
+</div>
