@@ -1,0 +1,173 @@
+<h2>Секция 2: Модели данных</h2>
+<p class="subtitle">SQLite схема — ключевые таблицы и связи</p>
+
+<div class="mockup">
+  <div class="mockup-header">Entity-Relationship Diagram</div>
+  <div class="mockup-body" style="padding: 16px; font-family: monospace; font-size: 11px; line-height: 1.7; overflow-x: auto;">
+
+    <div style="display: flex; gap: 24px; flex-wrap: wrap; justify-content: center;">
+
+      <!-- Athlete Profile -->
+      <div style="border: 2px solid #50c878; border-radius: 8px; min-width: 220px; background: rgba(80,200,120,0.05);">
+        <div style="background: #50c878; color: #000; padding: 6px 12px; font-weight: bold; border-radius: 6px 6px 0 0;">ATHLETE</div>
+        <div style="padding: 8px 12px; color: #888;">
+          <div><span style="color: #50c878;">PK</span> id: int</div>
+          <div>name: str</div>
+          <div>date_of_birth: date</div>
+          <div>max_heart_rate: int</div>
+          <div>resting_heart_rate: int</div>
+          <div>lactate_threshold_hr: int <span style="color: #555;"># опционально</span></div>
+          <div>vo2max: float <span style="color: #555;"># опционально</span></div>
+          <div>ftp_watts: int <span style="color: #555;"># опционально</span></div>
+          <div>training_goal: enum</div>
+          <div>target_race: str <span style="color: #555;"># опционально</span></div>
+          <div>target_race_date: date</div>
+          <div>weekly_hours_target: float</div>
+          <div>garmin_credentials: json</div>
+          <div>fatsecret_credentials: json</div>
+          <div>created_at: datetime</div>
+        </div>
+      </div>
+
+      <!-- Health Metrics -->
+      <div style="border: 2px solid #4a9eff; border-radius: 8px; min-width: 220px; background: rgba(74,158,255,0.05);">
+        <div style="background: #4a9eff; color: #000; padding: 6px 12px; font-weight: bold; border-radius: 6px 6px 0 0;">HEALTH_METRICS</div>
+        <div style="padding: 8px 12px; color: #888;">
+          <div><span style="color: #4a9eff;">PK</span> id: int</div>
+          <div><span style="color: #50c878;">FK</span> athlete_id: int → ATHLETE</div>
+          <div>date: date <span style="color: #555;"># уникальная по дате</span></div>
+          <div><span style="color: #ff6b6b;">	sleep:</span></div>
+          <div style="padding-left: 12px;">total_sleep_min: int</div>
+          <div style="padding-left: 12px;">deep_sleep_min: int</div>
+          <div style="padding-left: 12px;">rem_sleep_min: int</div>
+          <div style="padding-left: 12px;">light_sleep_min: int</div>
+          <div style="padding-left: 12px;">sleep_score: int <span style="color: #555;"># 0-100</span></div>
+          <div><span style="color: #ff6b6b;">  heart:</span></div>
+          <div style="padding-left: 12px;">resting_hr: int</div>
+          <div style="padding-left: 12px;">avg_hr: int</div>
+          <div style="padding-left: 12px;">hrv_rmssd: float</div>
+          <div><span style="color: #ff6b6b;">  garmin scores:</span></div>
+          <div style="padding-left: 12px;">stress_score: int</div>
+          <div style="padding-left: 12px;">body_battery: int</div>
+          <div style="padding-left: 12px;">training_readiness: int</div>
+          <div>source: str <span style="color: #555;"># "garmin" | "manual"</span></div>
+          <div>raw_data: json <span style="color: #555;"># полный ответ API</span></div>
+        </div>
+      </div>
+
+      <!-- Nutrition -->
+      <div style="border: 2px solid #ffd700; border-radius: 8px; min-width: 220px; background: rgba(255,215,0,0.05);">
+        <div style="background: #ffd700; color: #000; padding: 6px 12px; font-weight: bold; border-radius: 6px 6px 0 0;">NUTRITION_LOG</div>
+        <div style="padding: 8px 12px; color: #888;">
+          <div><span style="color: #ffd700;">PK</span> id: int</div>
+          <div><span style="color: #50c878;">FK</span> athlete_id: int → ATHLETE</div>
+          <div>date: date</div>
+          <div>meal_type: enum <span style="color: #555;"># breakfast|lunch|dinner|snack</span></div>
+          <div>food_name: str</div>
+          <div>calories: float</div>
+          <div>protein_g: float</div>
+          <div>carbs_g: float</div>
+          <div>fat_g: float</div>
+          <div>fiber_g: float</div>
+          <div>water_ml: int</div>
+          <div>sodium_mg: int</div>
+          <div>source: str <span style="color: #555;"># "fatsecret" | "manual"</span></div>
+          <div>source_id: str <span style="color: #555;"># ID в FatSecret</span></div>
+        </div>
+      </div>
+
+      <!-- Training Plan -->
+      <div style="border: 2px solid #ff6b6b; border-radius: 8px; min-width: 220px; background: rgba(255,107,107,0.05);">
+        <div style="background: #ff6b6b; color: #000; padding: 6px 12px; font-weight: bold; border-radius: 6px 6px 0 0;">TRAINING_PLAN</div>
+        <div style="padding: 8px 12px; color: #888;">
+          <div><span style="color: #ff6b6b;">PK</span> id: int</div>
+          <div><span style="color: #50c878;">FK</span> athlete_id: int → ATHLETE</div>
+          <div>name: str</div>
+          <div>start_date: date</div>
+          <div>end_date: date</div>
+          <div>phase: enum <span style="color: #555;"># base|build|peak|race|recovery</span></div>
+          <div>target_race: str</div>
+          <div>weekly_volume_km: float</div>
+          <div>ai_generated: bool</div>
+          <div>created_at: datetime</div>
+        </div>
+
+        <div style="border-top: 1px dashed #ff6b6b; margin-top: 4px;"></div>
+        <div style="background: rgba(255,107,107,0.15); padding: 6px 12px; font-weight: bold; color: #ff6b6b;">WORKOUT (плановая)</div>
+        <div style="padding: 8px 12px; color: #888;">
+          <div><span style="color: #ff6b6b;">PK</span> id: int</div>
+          <div><span style="color: #ff6b6b;">FK</span> plan_id: int → TRAINING_PLAN</div>
+          <div>date: date</div>
+          <div>type: enum <span style="color: #555;"># easy|tempo|interval|long|recovery</span></div>
+          <div>title: str</div>
+          <div>description: str</div>
+          <div>target_hr_zone: int <span style="color: #555;"># 1-5</span></div>
+          <div>target_pace_min: str <span style="color: #555;"># "5:30"</span></div>
+          <div>target_distance_km: float</div>
+          <div>target_duration_min: int</div>
+          <div>warmup_min: int</div>
+          <div>cooldown_min: int</div>
+          <div>intervals_json: json <span style="color: #555;"># [{reps, work, rest}]</span></div>
+          <div>status: enum <span style="color: #555;"># planned|done|skipped|modified</span></div>
+        </div>
+
+        <div style="border-top: 1px dashed #ff6b6b; margin-top: 4px;"></div>
+        <div style="background: rgba(255,107,107,0.15); padding: 6px 12px; font-weight: bold; color: #ff6b6b;">WORKOUT_RESULT</div>
+        <div style="padding: 8px 12px; color: #888;">
+          <div><span style="color: #ff6b6b;">PK</span> id: int</div>
+          <div><span style="color: #ff6b6b;">FK</span> workout_id: int → WORKOUT</div>
+          <div>actual_distance_km: float</div>
+          <div>actual_duration_min: int</div>
+          <div>avg_hr: int</div>
+          <div>max_hr: int</div>
+          <div>avg_pace_min: str</div>
+          <div>avg_cadence: int</div>
+          <div>elevation_gain_m: int</div>
+          <div>garmin_activity_id: str</div>
+          <div>garmin_raw: json</div>
+          <div>athlete_notes: str</div>
+          <div>rpe: int <span style="color: #555;"># 1-10</span></div>
+        </div>
+      </div>
+
+      <!-- AI Analysis -->
+      <div style="border: 2px solid #c084fc; border-radius: 8px; min-width: 220px; background: rgba(192,132,252,0.05);">
+        <div style="background: #c084fc; color: #000; padding: 6px 12px; font-weight: bold; border-radius: 6px 6px 0 0;">AI_ANALYSIS</div>
+        <div style="padding: 8px 12px; color: #888;">
+          <div><span style="color: #c084fc;">PK</span> id: int</div>
+          <div><span style="color: #50c878;">FK</span> athlete_id: int → ATHLETE</div>
+          <div>date: date</div>
+          <div>analysis_type: enum <span style="color: #555;"># daily|weekly|post_workout|plan</span></div>
+          <div><span style="color: #ff6b6b;">  recovery:</span></div>
+          <div style="padding-left: 12px;">readiness_score: float <span style="color: #555;"># 0-100</span></div>
+          <div style="padding-left: 12px;">recovery_status: enum <span style="color: #555;"># recovered|compensating|depleted</span></div>
+          <div><span style="color: #ff6b6b;">  recommendations:</span></div>
+          <div style="padding-left: 12px;">training_load_advice: str</div>
+          <div style="padding-left: 12px;">nutrition_advice: str</div>
+          <div style="padding-left: 12px;">hydration_advice: str</div>
+          <div style="padding-left: 12px;">sleep_advice: str</div>
+          <div><span style="color: #ff6b6b;">  science:</span></div>
+          <div style="padding-left: 12px;">sources: json <span style="color: #555;"># [{title, url, relevance}]</span></div>
+          <div><span style="color: #ff6b6b;">  meta:</span></div>
+          <div style="padding-left: 12px;">llm_model: str</div>
+          <div style="padding-left: 12px;">prompt_tokens: int</div>
+          <div style="padding-left: 12px;">raw_response: text</div>
+          <div>created_at: datetime</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Relations -->
+    <div style="margin-top: 16px; padding: 12px; background: rgba(255,255,255,0.03); border-radius: 6px; color: #888; font-size: 11px;">
+      <div style="color: #ccc; font-weight: bold; margin-bottom: 6px;">Связи:</div>
+      <div>ATHLETE <span style="color: #50c878;">1 ←→ N</span> HEALTH_METRICS</div>
+      <div>ATHLETE <span style="color: #50c878;">1 ←→ N</span> NUTRITION_LOG</div>
+      <div>ATHLETE <span style="color: #50c878;">1 ←→ N</span> TRAINING_PLAN</div>
+      <div>TRAINING_PLAN <span style="color: #ff6b6b;">1 ←→ N</span> WORKOUT</div>
+      <div>WORKOUT <span style="color: #ff6b6b;">1 ←→ 0..1</span> WORKOUT_RESULT</div>
+      <div>ATHLETE <span style="color: #50c878;">1 ←→ N</span> AI_ANALYSIS</div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,124 @@
+<h2>Секция 1: Архитектура и структура проекта</h2>
+<p class="subtitle">Монолит FastAPI + HTMX + Jinja2 + SQLite</p>
+
+<div class="mockup">
+  <div class="mockup-header">Структура проекта</div>
+  <div class="mockup-body" style="padding: 16px; font-family: monospace; font-size: 12px; line-height: 1.6;">
+    <div style="color: #50c878; font-weight: bold;">trainer/</div>
+    <div style="color: #888;">├── app/</div>
+    <div style="color: #888;">│   ├── __init__.py</div>
+    <div style="color: #888;">│   ├── main.py              <span style="color: #555;"># FastAPI app, lifespan, routes mount</span></div>
+    <div style="color: #888;">│   ├── config.py            <span style="color: #555;"># Pydantic Settings (env vars)</span></div>
+    <div style="color: #888;">│   ├── database.py          <span style="color: #555;"># SQLAlchemy async engine + session</span></div>
+    <div style="color: #888;">│   │</div>
+    <div style="color: #888;">│   ├── models/              <span style="color: #555;"># SQLAlchemy ORM модели</span></div>
+    <div style="color: #888;">│   │   ├── athlete.py       <span style="color: #555;"># Профиль, параметры, цели</span></div>
+    <div style="color: #888;">│   │   ├── health.py        <span style="color: #555;"># Сон, пульс, HRV, стресс</span></div>
+    <div style="color: #888;">│   │   ├── nutrition.py     <span style="color: #555;"># Приёмы пищи, макронутриенты</span></div>
+    <div style="color: #888;">│   │   ├── training.py      <span style="color: #555;"># Планы, тренировки, результаты</span></div>
+    <div style="color: #888;">│   │   └── analysis.py      <span style="color: #555;"># AI-анализы, рекомендации</span></div>
+    <div style="color: #888;">│   │</div>
+    <div style="color: #888;">│   ├── routes/              <span style="color: #555;"># HTMX endpoints (возвращают HTML)</span></div>
+    <div style="color: #888;">│   │   ├── dashboard.py     <span style="color: #555;"># Главный дашборд</span></div>
+    <div style="color: #888;">│   │   ├── health.py        <span style="color: #555;"># Показатели здоровья</span></div>
+    <div style="color: #888;">│   │   ├── nutrition.py     <span style="color: #555;"># Питание и гидратация</span></div>
+    <div style="color: #888;">│   │   ├── training.py      <span style="color: #555;"># Тренировочные планы</span></div>
+    <div style="color: #888;">│   │   ├── analysis.py      <span style="color: #555;"># AI-анализ и рекомендации</span></div>
+    <div style="color: #888;">│   │   └── sync.py          <span style="color: #555;"># Импорт данных из Garmin/FatSecret</span></div>
+    <div style="color: #888;">│   │</div>
+    <div style="color: #888;">│   ├── services/            <span style="color: #555;"># Бизнес-логика</span></div>
+    <div style="color: #888;">│   │   ├── health_analyzer.py  <span style="color: #555;"># Расчёт восстановления, готовности</span></div>
+    <div style="color: #888;">│   │   ├── training_planner.py <span style="color: #555;"># Генерация планов тренировок</span></div>
+    <div style="color: #888;">│   │   └── nutrition_advisor.py <span style="color: #555;"># Рекомендации по питанию</span></div>
+    <div style="color: #888;">│   │</div>
+    <div style="color: #888;">│   ├── integrations/        <span style="color: #555;"># Внешние API</span></div>
+    <div style="color: #888;">│   │   ├── garmin.py        <span style="color: #555;"># garminconnect клиент</span></div>
+    <div style="color: #888;">│   │   ├── fatsecret.py     <span style="color: #555;"># FatSecret API клиент</span></div>
+    <div style="color: #888;">│   │   └── pubmed.py        <span style="color: #555;"># PubMed / Semantic Scholar</span></div>
+    <div style="color: #888;">│   │</div>
+    <div style="color: #888;">│   ├── ai/                  <span style="color: #555;"># LLM и RAG</span></div>
+    <div style="color: #888;">│   │   ├── coach.py         <span style="color: #555;"># Главный AI-тренер (litellm)</span></div>
+    <div style="color: #888;">│   │   ├── prompts.py       <span style="color: #555;"># Системные промпты</span></div>
+    <div style="color: #555;">│   │   ├── schemas.py       <span style="color: #555;"># Pydantic схемы для structured output</span></div>
+    <div style="color: #555;">│   │   └── rag.py           <span style="color: #555;"># ChromaDB + поиск по научной базе</span></div>
+    <div style="color: #888;">│   │</div>
+    <div style="color: #888;">│   └── templates/           <span style="color: #555;"># Jinja2 шаблоны</span></div>
+    <div style="color: #888;">│       ├── base.html        <span style="color: #555;"># Базовый layout (HTMX, Alpine, Tailwind)</span></div>
+    <div style="color: #888;">│       ├── partials/        <span style="color: #555;"># HTMX-фрагменты</span></div>
+    <div style="color: #888;">│       └── pages/           <span style="color: #555;"># Полные страницы</span></div>
+    <div style="color: #888;">│</div>
+    <div style="color: #888;">├── migrations/              <span style="color: #555;"># Alembic миграции</span></div>
+    <div style="color: #888;">├── static/                  <span style="color: #555;"># CSS, JS, изображения</span></div>
+    <div style="color: #888;">├── tests/                   <span style="color: #555;"># pytest</span></div>
+    <div style="color: #888;">├── pyproject.toml           <span style="color: #555;"># uv/poetry зависимости</span></div>
+    <div style="color: #888;">├── .env                     <span style="color: #555;"># API ключи, конфигурация</span></div>
+    <div style="color: #888;">└── db.sqlite3               <span style="color: #555;"># SQLite база данных</span></div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+  <h3>Стек технологий</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; font-size: 13px;">
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">Backend:</span> <span style="color: #ccc;">FastAPI 0.115+</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">ORM:</span> <span style="color: #ccc;">SQLAlchemy 2.0 (async)</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">DB:</span> <span style="color: #ccc;">SQLite + aiosqlite</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">Миграции:</span> <span style="color: #ccc;">Alembic</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">Frontend:</span> <span style="color: #ccc;">HTMX + Jinja2 + Tailwind CSS</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">Interactivity:</span> <span style="color: #ccc;">Alpine.js (минимальный)</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">LLM:</span> <span style="color: #ccc;">litellm + instructor</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">RAG:</span> <span style="color: #ccc;">ChromaDB (файловая)</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">Garmin:</span> <span style="color: #ccc;">garminconnect</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">Nutrition:</span> <span style="color: #ccc;">fatsecret + openfoodfacts</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">Science:</span> <span style="color: #ccc;">biopython + semanticscholar</span>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px;">
+      <span style="color: #4a9eff;">Package mgr:</span> <span style="color: #ccc;">uv</span>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+  <h3>Поток данных</h3>
+  <div style="font-family: monospace; font-size: 12px; background: #0d0d1a; padding: 16px; border-radius: 8px; line-height: 1.8;">
+    <div style="color: #50c878;">1. ИМПОРТ ДАННЫХ</div>
+    <div style="color: #888; padding-left: 16px;">Garmin API → health metrics → SQLite</div>
+    <div style="color: #888; padding-left: 16px;">FatSecret API → meals/macros → SQLite</div>
+    <div style="color: #888; padding-left: 16px;">Ручной ввод → тренировка/результат → SQLite</div>
+
+    <div style="color: #4a9eff; margin-top: 8px;">2. ЕЖЕДНЕВНЫЙ АНАЛИЗ (по расписанию или вручную)</div>
+    <div style="color: #888; padding-left: 16px;">SQLite (последние 7 дней) → контекст для LLM</div>
+    <div style="color: #888; padding-left: 16px;">RAG ChromaDB → релевантные научные статьи</div>
+    <div style="color: #888; padding-left: 16px;">LLM (litellm) → структурированный анализ (instructor/Pydantic)</div>
+
+    <div style="color: #ff6b6b; margin-top: 8px;">3. РЕЗУЛЬТАТ</div>
+    <div style="color: #888; padding-left: 16px;">Анализ восстановления → рекомендации по нагрузке</div>
+    <div style="color: #888; padding-left: 16px;">Тренировочный план (неделя) → с пульсовыми зонами и темпом</div>
+    <div style="color: #888; padding-left: 16px;">Рекомендации по питанию/гидрации → с обоснованием из науки</div>
+    <div style="color: #888; padding-left: 16px;">Анализ прошедшей тренировки → разбор ошибок</div>
+
+    <div style="color: #ffd700; margin-top: 8px;">4. ОТОБРАЖЕНИЕ</div>
+    <div style="color: #888; padding-left: 16px;">HTMX partials → дашборд в браузере</div>
+    <div style="color: #888; padding-left: 16px;">SSE endpoint → стрим AI-ответов в реальном времени</div>
+  </div>
+</div>

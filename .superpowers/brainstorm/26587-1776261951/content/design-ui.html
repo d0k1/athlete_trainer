@@ -1,0 +1,178 @@
+<h2>Секция 4: UI / Дашборд</h2>
+<p class="subtitle">Макеты основных экранов — HTMX + Jinja2 + Tailwind CSS</p>
+
+<!-- Main Dashboard -->
+<div class="section">
+  <h3>Главный дашборд (landing page после входа)</h3>
+  <div class="mockup">
+    <div class="mockup-header">http://localhost:8000/</div>
+    <div class="mockup-body" style="padding: 0; font-size: 12px;">
+      <!-- Top Bar -->
+      <div style="background: #1a1a2e; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333;">
+        <div style="color: #50c878; font-weight: bold; font-size: 14px;">🏃 TRAINER</div>
+        <div style="display: flex; gap: 16px; color: #888; font-size: 11px;">
+          <span>Дашборд</span>
+          <span>Тренировки</span>
+          <span>Питание</span>
+          <span>Анализ AI</span>
+          <span style="color: #4a9eff;">Синхронизация</span>
+          <span>⚙️</span>
+        </div>
+      </div>
+
+      <div style="padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px;">
+        <!-- Readiness Score -->
+        <div style="background: #1a1a2e; border-radius: 8px; padding: 14px; text-align: center; border: 1px solid #333;">
+          <div style="color: #888; font-size: 10px; text-transform: uppercase;">Готовность</div>
+          <div style="font-size: 36px; font-weight: bold; color: #50c878; margin: 4px 0;">78</div>
+          <div style="font-size: 10px; color: #888;">из 100</div>
+          <div style="margin-top: 6px; font-size: 10px; padding: 2px 8px; background: rgba(255,215,0,0.2); color: #ffd700; border-radius: 10px; display: inline-block;">compensating</div>
+        </div>
+
+        <!-- Sleep -->
+        <div style="background: #1a1a2e; border-radius: 8px; padding: 14px; text-align: center; border: 1px solid #333;">
+          <div style="color: #888; font-size: 10px; text-transform: uppercase;">Сон</div>
+          <div style="font-size: 28px; font-weight: bold; color: #4a9eff; margin: 4px 0;">6ч 42м</div>
+          <div style="font-size: 10px; color: #888;">Deep: 1ч 20м · REM: 1ч 35м</div>
+          <div style="margin-top: 6px; font-size: 10px; color: #ff6b6b;">▼ 48 мин меньше нормы</div>
+        </div>
+
+        <!-- HRV -->
+        <div style="background: #1a1a2e; border-radius: 8px; padding: 14px; text-align: center; border: 1px solid #333;">
+          <div style="color: #888; font-size: 10px; text-transform: uppercase;">HRV (RMSSD)</div>
+          <div style="font-size: 28px; font-weight: bold; color: #c084fc; margin: 4px 0;">42 ms</div>
+          <div style="font-size: 10px; color: #888;">7-дневная базовая: 48 ms</div>
+          <div style="margin-top: 6px; font-size: 10px; color: #ff6b6b;">▼ 12.5% ниже базы</div>
+        </div>
+
+        <!-- Resting HR -->
+        <div style="background: #1a1a2e; border-radius: 8px; padding: 14px; text-align: center; border: 1px solid #333;">
+          <div style="color: #888; font-size: 10px; text-transform: uppercase;">Пульс покоя</div>
+          <div style="font-size: 28px; font-weight: bold; color: #ff6b6b; margin: 4px 0;">52</div>
+          <div style="font-size: 10px; color: #888;">bpm · Базовый: 48 bpm</div>
+          <div style="margin-top: 6px; font-size: 10px; color: #ffd700;">▲ немного повышен</div>
+        </div>
+      </div>
+
+      <!-- Middle: Today's workout + AI recommendation -->
+      <div style="padding: 0 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <!-- Today's Workout -->
+        <div style="background: #1a1a2e; border-radius: 8px; padding: 14px; border: 1px solid #333;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="color: #ff6b6b; font-weight: bold;">Сегодня: Темповый бег 8км</div>
+            <div style="font-size: 10px; color: #888;">ВТ, 15 апреля</div>
+          </div>
+          <div style="color: #888; font-size: 11px; line-height: 1.5;">
+            <div>🎯 Пульсовая зона: <span style="color: #ffd700;">3 (152-168 bpm)</span></div>
+            <div>⏱ Целевой темп: <span style="color: #ffd700;">5:15 мин/км</span></div>
+            <div>📏 Дистанция: 8 км + разминка/заминка</div>
+            <div>⏰ Длительность: ~55 мин</div>
+          </div>
+          <div style="margin-top: 10px;">
+            <div class="mock-button" style="display: inline-block; padding: 4px 12px; font-size: 11px;">Начать тренировку</div>
+          </div>
+        </div>
+
+        <!-- AI Recommendation -->
+        <div style="background: #1a1a2e; border-radius: 8px; padding: 14px; border: 1px solid #333;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="color: #c084fc; font-weight: bold;">🧠 AI Рекомендация</div>
+            <div style="font-size: 10px; color: #888;">Сегодня 06:30</div>
+          </div>
+          <div style="color: #888; font-size: 11px; line-height: 1.5;">
+            <div style="color: #ffd700;">⚠️ Внимание:</div>
+            <div style="margin-top: 4px;">HRV ниже базовой линии 2-й день подряд, сон сокращён. Рекомендую снизить今天的训练: темповый бег заменить на лёгкий бег в Z2, не более 6км.</div>
+            <div style="margin-top: 8px; color: #888;">Гидратация: <span style="color: #4a9eff;">2.5л</span> сегодня</div>
+            <div style="color: #888;">Питание: увеличить углеводы на 15% для компенсации</div>
+          </div>
+          <div style="margin-top: 6px; font-size: 10px; color: #c084fc;">
+            [1] HRV-guided training adaptation — pubmed/3847291
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom: Week overview -->
+      <div style="padding: 0 16px 16px;">
+        <div style="background: #1a1a2e; border-radius: 8px; padding: 14px; border: 1px solid #333;">
+          <div style="color: #50c878; font-weight: bold; margin-bottom: 10px;">Неделя 14/52 · Фаза: Build</div>
+          <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; font-size: 10px;">
+            <div style="text-align: center; padding: 6px; background: rgba(80,200,120,0.1); border-radius: 4px;">
+              <div style="color: #888;">ПН</div>
+              <div style="color: #50c878;">✓ Easy 6км</div>
+            </div>
+            <div style="text-align: center; padding: 6px; background: rgba(255,215,0,0.1); border-radius: 4px; border: 1px solid #ffd700;">
+              <div style="color: #888;">ВТ</div>
+              <div style="color: #ffd700;">▶ Темповый 8км</div>
+            </div>
+            <div style="text-align: center; padding: 6px; background: rgba(74,158,255,0.1); border-radius: 4px;">
+              <div style="color: #888;">СР</div>
+              <div style="color: #4a9eff;">Easy 5км</div>
+            </div>
+            <div style="text-align: center; padding: 6px; background: rgba(192,132,252,0.1); border-radius: 4px;">
+              <div style="color: #888;">ЧТ</div>
+              <div style="color: #c084fc;">Интервалы 6×800</div>
+            </div>
+            <div style="text-align: center; padding: 6px; background: rgba(74,158,255,0.1); border-radius: 4px;">
+              <div style="color: #888;">ПТ</div>
+              <div style="color: #4a9eff;">Easy 5км</div>
+            </div>
+            <div style="text-align: center; padding: 6px; background: rgba(255,255,255,0.03); border-radius: 4px;">
+              <div style="color: #888;">СБ</div>
+              <div style="color: #666;">Отдых</div>
+            </div>
+            <div style="text-align: center; padding: 6px; background: rgba(255,107,107,0.1); border-radius: 4px;">
+              <div style="color: #888;">ВС</div>
+              <div style="color: #ff6b6b;">Long 18км</div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 10px; color: #888;">
+            <span>Объём: 56 км / 65 км план</span>
+            <span>Сессии: 5/6</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+  <h3>Навигация (5 основных разделов)</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap: 10px; font-size: 12px;">
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px; text-align: center; border: 1px solid #50c878;">
+      <div style="font-size: 20px;">📊</div>
+      <div style="color: #50c878; font-weight: bold; margin-top: 4px;">Дашборд</div>
+      <div style="color: #888; font-size: 10px; margin-top: 2px;">Готовность, сон, HRV, план недели</div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px; text-align: center; border: 1px solid #333;">
+      <div style="font-size: 20px;">🏃</div>
+      <div style="color: #ff6b6b; font-weight: bold; margin-top: 4px;">Тренировки</div>
+      <div style="color: #888; font-size: 10px; margin-top: 2px;">Планы, результаты, разбор AI</div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px; text-align: center; border: 1px solid #333;">
+      <div style="font-size: 20px;">🥗</div>
+      <div style="color: #ffd700; font-weight: bold; margin-top: 4px;">Питание</div>
+      <div style="color: #888; font-size: 10px; margin-top: 2px;">Журнал, макросы, гидратация</div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px; text-align: center; border: 1px solid #333;">
+      <div style="font-size: 20px;">🧠</div>
+      <div style="color: #c084fc; font-weight: bold; margin-top: 4px;">AI Анализ</div>
+      <div style="color: #888; font-size: 10px; margin-top: 2px;">Рекомендации, история, источники</div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 10px; text-align: center; border: 1px solid #333;">
+      <div style="font-size: 20px;">🔄</div>
+      <div style="color: #4a9eff; font-weight: bold; margin-top: 4px;">Синхронизация</div>
+      <div style="color: #888; font-size: 10px; margin-top: 2px;">Garmin, FatSecret, данные</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+  <h3>Ключевые UX-паттерны</h3>
+  <div style="font-size: 12px; color: #888; line-height: 1.8;">
+    <div>• <span style="color: #4a9eff;">HTMX</span> — частичные обновления без перезагрузки страницы (hx-get, hx-swap)</div>
+    <div>• <span style="color: #4a9eff;">SSE (Server-Sent Events)</span> — AI-ответ стримится в реальном времени в чат-панель</div>
+    <div>• <span style="color: #4a9eff;">Alpine.js</span> — минимальная интерактивность (выпадающие списки, модалы, toggle)</div>
+    <div>• <span style="color: #4a9eff;">Tailwind CSS</span> — утилитарные классы, тёмная тема по умолчанию</div>
+    <div>• <span style="color: #4a9eff;">Chart.js</span> — графики HRV, пульса, объёма по неделям</div>
+  </div>
+</div>

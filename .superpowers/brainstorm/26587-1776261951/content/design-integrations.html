@@ -1,0 +1,152 @@
+<h2>Секция 5: Интеграции и синхронизация</h2>
+<p class="subtitle">Garmin Connect, FatSecret, PubMed/Semantic Scholar</p>
+
+<div class="section">
+  <h3>Garmin Connect — данные о здоровье и тренировках</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 14px;">
+      <div style="color: #50c878; font-weight: bold;">Библиотека: garminconnect</div>
+      <div style="color: #888; font-size: 11px; margin-top: 6px; line-height: 1.6;">
+        <div>• Неофициальный клиент, OAuth через email/password</div>
+        <div>• Получает: сон, HRV, пульс, стресс, body battery</div>
+        <div>• Активности: бег (дистанция, темп, HR zones, каденс)</div>
+        <div>• Тренировочная нагрузка: VO2max, training status</div>
+      </div>
+      <div style="margin-top: 8px; font-family: monospace; font-size: 10px; background: #0d0d1a; padding: 8px; border-radius: 4px; color: #888;">
+        <div><span style="color: #50c878;">from</span> garminconnect <span style="color: #50c878;">import</span> Garmin</div>
+        <div>client = Garmin(email, password)</div>
+        <div>client.login()</div>
+        <div>sleep = client.get_sleep_data(date)</div>
+        <div>hrv = client.get_hrv_data(date)</div>
+        <div>activities = client.get_activities(date, 1)</div>
+      </div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 14px;">
+      <div style="color: #50c878; font-weight: bold;">Синхронизация</div>
+      <div style="color: #888; font-size: 11px; margin-top: 6px; line-height: 1.6;">
+        <div><span style="color: #4a9eff;">Ручная:</span> кнопка "Синхронизировать Garmin" на странице</div>
+        <div><span style="color: #4a9eff;">Авто:</span> при запуске — подтягивает последние 7 дней</div>
+        <div><span style="color: #4a9eff;">Хранение:</span> raw_data (JSON) → нормализация → health_metrics</div>
+        <div><span style="color: #4a9eff;">Дедупликация:</span> по (athlete_id, date) — upsert</div>
+      </div>
+      <div style="margin-top: 8px; font-family: monospace; font-size: 10px; background: #0d0d1a; padding: 8px; border-radius: 4px; color: #888;">
+        <div><span style="color: #555;"># Нормализация в единый формат:</span></div>
+        <div>{</div>
+        <div>  "date": "2026-04-15",</div>
+        <div>  "sleep_total_min": 402,</div>
+        <div>  "sleep_deep_min": 80,</div>
+        <div>  "hrv_rmssd": 42.3,</div>
+        <div>  "resting_hr": 52,</div>
+        <div>  "stress_avg": 28,</div>
+        <div>  "body_battery_max": 72</div>
+        <div>}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 16px;">
+  <h3>FatSecret — данные о питании</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 14px;">
+      <div style="color: #ffd700; font-weight: bold;">API: FatSecret Platform</div>
+      <div style="color: #888; font-size: 11px; margin-top: 6px; line-height: 1.6;">
+        <div>• OAuth 1.0a (3-legged для данных пользователя)</div>
+        <div>• 1.9M+ продуктов, 56 стран</div>
+        <div>• Макронутриенты, микронутриенты, аллергены</div>
+        <div>• Распознавание изображений, штрих-коды</div>
+      </div>
+      <div style="margin-top: 8px; font-family: monospace; font-size: 10px; background: #0d0d1a; padding: 8px; border-radius: 4px; color: #888;">
+        <div><span style="color: #555;"># Два режима:</span></div>
+        <div>1. <span style="color: #ffd700;">food_search</span> — поиск по названию</div>
+        <div>   → мгновенный возврат макросов</div>
+        <div>2. <span style="color: #ffd700;">food_entries</span> — дневник питания</div>
+        <div>   →OAuth, импорт съеденного за день</div>
+      </div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 14px;">
+      <div style="color: #ffd700; font-weight: bold;">Работа с питанием</div>
+      <div style="color: #888; font-size: 11px; margin-top: 6px; line-height: 1.6;">
+        <div><span style="color: #4a9eff;">Ручной ввод:</span> поиск + добавление порции</div>
+        <div><span style="color: #4a9eff;">Импорт:</span> OAuth → подтянуть дневник за период</div>
+        <div><span style="color: #4a9eff;">Сводка:</span> калории, белки/жиры/углеводы за день/неделю</div>
+        <div><span style="color: #4a9eff;">Гидратация:</span> отдельный трекер воды (мл)</div>
+      </div>
+      <div style="margin-top: 8px; font-family: monospace; font-size: 10px; background: #0d0d1a; padding: 8px; border-radius: 4px; color: #888;">
+        <div><span style="color: #555;"># AI анализирует:</span></div>
+        <div>• Дефицит углеводов при высоком объёме?</div>
+        <div>• Достаточно белка для восстановления?</div>
+        <div>• Натрий и гидратация адекватны?</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 16px;">
+  <h3>PubMed + Semantic Scholar — научная база</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 14px;">
+      <div style="color: #c084fc; font-weight: bold;">Индексация (batch)</div>
+      <div style="color: #888; font-size: 11px; margin-top: 6px; line-height: 1.6;">
+        <div><span style="color: #c084fc;">biopython</span> → PubMed ESearch + EFetch</div>
+        <div><span style="color: #c084fc;">semanticscholar</span> → TLDR + SPECTER embeddings</div>
+        <div style="margin-top: 4px;">Темы для предзагрузки:</div>
+        <div style="font-size: 10px; color: #666;">• HRV-guided training periodization</div>
+        <div style="font-size: 10px; color: #666;">• sleep quality endurance performance</div>
+        <div style="font-size: 10px; color: #666;">• carbohydrate periodization marathon</div>
+        <div style="font-size: 10px; color: #666;">• overtraining syndrome markers</div>
+        <div style="font-size: 10px; color: #666;">• running economy cadence stride</div>
+        <div style="font-size: 10px; color: #666;">• tapering strategies distance running</div>
+      </div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 14px;">
+      <div style="color: #c084fc; font-weight: bold;">ChromaDB (файловая векторная БД)</div>
+      <div style="color: #888; font-size: 11px; margin-top: 6px; line-height: 1.6;">
+        <div>• Хранит эмбеддинги статей локально</div>
+        <div>• similarity_search() → top-k релевантных</div>
+        <div>• Автодополнение: если < 3 результата → live PubMed</div>
+        <div>• Новый результат → добавляется в ChromaDB</div>
+      </div>
+      <div style="margin-top: 8px; font-family: monospace; font-size: 10px; background: #0d0d1a; padding: 8px; border-radius: 4px; color: #888;">
+        <div><span style="color: #555;"># Поток при анализе:</span></div>
+        <div>query = "HRV declining 3 days marathon"</div>
+        <div>results = chromadb.query(query, n=5)</div>
+        <div><span style="color: #50c878;">if</span> len(results) < 3:</div>
+        <div>  live = pubmed.search(query)</div>
+        <div>  chromadb.add(live)  <span style="color: #555;"># кэшируем</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 16px;">
+  <h3>Паспорт зависимостей (pyproject.toml)</h3>
+  <div style="font-family: monospace; font-size: 11px; background: #0d0d1a; padding: 16px; border-radius: 8px; color: #888; line-height: 1.6;">
+    <div style="color: #50c878;">[project]</div>
+    <div>name = "trainer"</div>
+    <div style="margin-top: 8px; color: #50c878;">dependencies = [</div>
+    <div style="color: #555;">  # web</div>
+    <div>  "fastapi>=0.115",</div>
+    <div>  "uvicorn[standard]>=0.34",</div>
+    <div>  "jinja2>=3.1",</div>
+    <div>  "python-multipart>=0.0.18",</div>
+    <div style="color: #555;">  # database</div>
+    <div>  "sqlalchemy[asyncio]>=2.0",</div>
+    <div>  "aiosqlite>=0.20",</div>
+    <div>  "alembic>=1.14",</div>
+    <div style="color: #555;">  # ai / llm</div>
+    <div>  "litellm>=1.60",</div>
+    <div>  "instructor>=1.7",</div>
+    <div>  "chromadb>=0.5",</div>
+    <div style="color: #555;">  # integrations</div>
+    <div>  "garminconnect>=0.2",</div>
+    <div>  "httpx>=0.28",</div>
+    <div>  "biopython>=1.84",</div>
+    <div>  "semanticscholar>=0.8",</div>
+    <div style="color: #555;">  # data</div>
+    <div>  "pydantic>=2.10",</div>
+    <div>  "pydantic-settings>=2.7",</div>
+    <div>  "pandas>=2.2",</div>
+    <div style="color: #50c878;">]</div>
+  </div>
+</div>

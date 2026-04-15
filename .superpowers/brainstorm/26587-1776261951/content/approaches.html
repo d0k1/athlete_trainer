@@ -1,0 +1,124 @@
+<h2>Архитектурные подходы</h2>
+<p class="subtitle">3 варианта реализации — выберите наиболее подходящий</p>
+
+<div class="options">
+  <!-- Approach A -->
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Монолит (FastAPI + HTMX) — Recommended</h3>
+      <p>Всё в одном приложении. FastAPI отдаёт HTML через Jinja2, HTMX обеспечивает интерактивность. Простая модель деплоя.</p>
+
+      <div style="margin-top: 12px; font-family: monospace; font-size: 11px; background: #0d0d1a; padding: 12px; border-radius: 6px; line-height: 1.5;">
+        <div style="color: #50c878;">trainer/</div>
+        <div style="color: #888; padding-left: 16px;">├── app/</div>
+        <div style="color: #888; padding-left: 32px;">├── main.py          <span style="color: #555;"># FastAPI app</span></div>
+        <div style="color: #888; padding-left: 32px;">├── routes/          <span style="color: #555;"># HTMX endpoints</span></div>
+        <div style="color: #888; padding-left: 32px;">├── templates/       <span style="color: #555;"># Jinja2</span></div>
+        <div style="color: #888; padding-left: 32px;">├── models/          <span style="color: #555;"># SQLAlchemy</span></div>
+        <div style="color: #888; padding-left: 32px;">├── services/        <span style="color: #555;"># Бизнес-логика</span></div>
+        <div style="color: #888; padding-left: 32px;">├── integrations/    <span style="color: #555;"># Garmin, FatSecret</span></div>
+        <div style="color: #888; padding-left: 32px;">└── ai/              <span style="color: #555;"># LLM, RAG</span></div>
+        <div style="color: #888; padding-left: 16px;">├── db.sqlite3</div>
+        <div style="color: #888; padding-left: 16px;">└── pyproject.toml</div>
+      </div>
+
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros">
+          <h4>Плюсы</h4>
+          <ul>
+            <li>Простейшая разработка и деплой</li>
+            <li>Один процесс, нет микросервисной сложности</li>
+            <li>Быстрый старт, итеративное усложнение</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>Минусы</h4>
+          <ul>
+            <li>AI-задачи могут блокировать запросы</li>
+            <li>Нужен фоновый воркер для длинных LLM-вызовов</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approach B -->
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Монолит + Фоновые задачи (Celery/ARQ)</h3>
+      <p>Как вариант A, но с отдельным воркером для AI-анализа. LLM-запросы выполняются асинхронно через очередь задач.</p>
+
+      <div style="margin-top: 12px; font-family: monospace; font-size: 11px; background: #0d0d1a; padding: 12px; border-radius: 6px; line-height: 1.5;">
+        <div style="color: #4a9eff;">Компоненты:</div>
+        <div style="color: #888; padding-left: 16px;">FastAPI (web) → SQLite (данные)</div>
+        <div style="color: #888; padding-left: 16px;">ARQ/Celery (воркер) → litellm (LLM)</div>
+        <div style="color: #888; padding-left: 16px;">Redis (очередь задач + кэш)</div>
+        <div style="color: #888; padding-left: 16px;">SSE (стриминг AI-ответов в браузер)</div>
+      </div>
+
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros">
+          <h4>Плюсы</h4>
+          <ul>
+            <li>Web-запросы не блокируются AI-задачами</li>
+            <li>Планирование регулярного анализа (ежедневно)</li>
+            <li>Надёжная обработка длинных LLM-вызовов</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>Минусы</h4>
+          <ul>
+            <li>Нужен Redis (отдельный процесс)</li>
+            <li>Больше инфраструктуры для персонального проекта</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approach C -->
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Монолит + asyncio.Task (лёгкий воркер)</h3>
+      <p>Средний путь: фоновые AI-задачи через asyncio.create_task() вместо отдельного воркера. Без Redis, но с SSE для стриминга.</p>
+
+      <div style="margin-top: 12px; font-family: monospace; font-size: 11px; background: #0d0d1a; padding: 12px; border-radius: 6px; line-height: 1.5;">
+        <div style="color: #ff6b6b;">Поток данных:</div>
+        <div style="color: #888; padding-left: 16px;">Garmin API → парсинг → SQLite</div>
+        <div style="color: #888; padding-left: 16px;">FatSecret API → парсинг → SQLite</div>
+        <div style="color: #888; padding-left: 16px;">Ежедневно: asyncio.Task → LLM анализ → рекомендации</div>
+        <div style="color: #888; padding-left: 16px;">HTMX SSE → стрим ответа AI в реальном времени</div>
+        <div style="color: #888; padding-left: 16px;">RAG: ChromaDB (встроенная, файловая) → PubMed</div>
+      </div>
+
+      <div class="pros-cons" style="margin-top: 12px;">
+        <div class="pros">
+          <h4>Плюсы</h4>
+          <ul>
+            <li>Нет внешних зависимостей (без Redis/Celery)</li>
+            <li>Асинхронность через встроенный asyncio</li>
+            <li>ChromaDB файловая — идеальна для SQLite-стека</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>Минусы</h4>
+          <ul>
+            <li>Задачи теряются при перезапуске процесса</li>
+            <li>Нет retry механизма из коробки</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>Моя рекомендация: A → C (поэтапно)</h3>
+  <p style="color: #888; font-size: 13px;">
+    Начать с простого монолита (A), добавить asyncio.Task для AI-задач (C), а если понадобится — мигрировать на ARQ/Celery (B).
+    Для персонального проекта это самый прагматичный путь.
+  </p>
+</div>

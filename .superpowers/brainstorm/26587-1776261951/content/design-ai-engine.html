@@ -1,0 +1,139 @@
+<h2>Секция 3: AI-движок тренера</h2>
+<p class="subtitle">LLM рассуждение, RAG, структурированный вывод</p>
+
+<div class="section">
+  <h3>Архитектура AI-пайплайна</h3>
+  <div style="font-family: monospace; font-size: 12px; background: #0d0d1a; padding: 16px; border-radius: 8px; line-height: 1.7;">
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <!-- Step 1 -->
+      <div style="color: #50c878; font-weight: bold;">┌─────────────────────────────────────────────────────────────────┐</div>
+      <div style="color: #50c878;">│ 1. СБОР КОНТЕКСТА (context builder)                              │</div>
+      <div style="color: #888; padding-left: 16px;">│   health_metrics (7 дней) → DataFrame                          │</div>
+      <div style="color: #888; padding-left: 16px;">│   nutrition_log (7 дней) → макро-сводка                        │</div>
+      <div style="color: #888; padding-left: 16px;">│   workouts_completed (7 дней) → результаты                     │</div>
+      <div style="color: #888; padding-left: 16px;">│   training_plan_current → оставшиеся тренировки                │</div>
+      <div style="color: #50c878;">└─────────────────────────────────────────────────────────────────┘</div>
+      <div style="color: #666; text-align: center;">▼</div>
+      <!-- Step 2 -->
+      <div style="color: #4a9eff; font-weight: bold;">┌─────────────────────────────────────────────────────────────────┐</div>
+      <div style="color: #4a9eff;">│ 2. RAG: ПОИСК НАУЧНОГО ОБОСНОВАНИЯ (rag.py)                     │</div>
+      <div style="color: #888; padding-left: 16px;">│   query = "HRV recovery marathon training load"                │</div>
+      <div style="color: #888; padding-left: 16px;">│   ChromaDB.similarity_search(query) → top-5 статей             │</div>
+      <div style="color: #888; padding-left: 16px;">│   PubMed fallback (если ChromaDB пуста) → ESearch → EFetch     │</div>
+      <div style="color: #888; padding-left: 16px;">│   Форматирование: title + abstract + URL для цитирования       │</div>
+      <div style="color: #4a9eff;">└─────────────────────────────────────────────────────────────────┘</div>
+      <div style="color: #666; text-align: center;">▼</div>
+      <!-- Step 3 -->
+      <div style="color: #ff6b6b; font-weight: bold;">┌─────────────────────────────────────────────────────────────────┐</div>
+      <div style="color: #ff6b6b;">│ 3. LLM РАССУЖДЕНИЕ (coach.py)                                   │</div>
+      <div style="color: #888; padding-left: 16px;">│   system_prompt + athlete_profile + context + rag_results      │</div>
+      <div style="color: #888; padding-left: 16px;">│   litellm.completion(model, messages, response_format=...)     │</div>
+      <div style="color: #888; padding-left: 16px;">│   instructor.patch(client) → Pydantic модель на выходе         │</div>
+      <div style="color: #888; padding-left: 16px;">│   SSE streaming → браузер видит ответ в реальном времени       │</div>
+      <div style="color: #ff6b6b;">└─────────────────────────────────────────────────────────────────┘</div>
+      <div style="color: #666; text-align: center;">▼</div>
+      <!-- Step 4 -->
+      <div style="color: #ffd700; font-weight: bold;">┌─────────────────────────────────────────────────────────────────┐</div>
+      <div style="color: #ffd700;">│ 4. СТРУКТУРИРОВАННЫЙ ВЫВОД (schemas.py)                         │</div>
+      <div style="color: #888; padding-left: 16px;">│   DailyAnalysis(pydantic) → валидация → SQLite                 │</div>
+      <div style="color: #888; padding-left: 16px;">│   TrainingWeekPlan(pydantic) → валидация → SQLite              │</div>
+      <div style="color: #888; padding-left: 16px;">│   PostWorkoutReview(pydantic) → валидация → SQLite             │</div>
+      <div style="color: #ffd700;">└─────────────────────────────────────────────────────────────────┘</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+  <h3>Pydantic-схемы (structured output)</h3>
+  <div style="font-family: monospace; font-size: 11px; background: #0d0d1a; padding: 16px; border-radius: 8px; line-height: 1.6; color: #888;">
+
+    <div style="color: #ff6b6b; font-weight: bold;">class DailyAnalysis(BaseModel):</div>
+    <div style="padding-left: 16px;">"""Ежедневный анализ восстановления и готовности"""</div>
+    <div style="padding-left: 16px;">readiness_score: float <span style="color: #555;"># 0-100, готовность к нагрузке</span></div>
+    <div style="padding-left: 16px;">recovery_status: Literal["recovered", "compensating", "depleted"]</div>
+    <div style="padding-left: 16px;">sleep_assessment: str <span style="color: #555;"># текстовая оценка качества сна</span></div>
+    <div style="padding-left: 16px;">hrv_trend: Literal["improving", "stable", "declining"]</div>
+    <div style="padding-left: 16px;">training_load_advice: str <span style="color: #555;"># "Лёгкая восстановительная..."</span></div>
+    <div style="padding-left: 16px;">nutrition_advice: str</div>
+    <div style="padding-left: 16px;">hydration_ml: int <span style="color: #555;"># рекомендация в мл</span></div>
+    <div style="padding-left: 16px;">warnings: list[str] <span style="color: #555;"># ["HRV ниже нормы 3 дня подряд"]</span></div>
+    <div style="padding-left: 16px;">sources: list[Source] <span style="color: #555;"># научные ссылки</span></div>
+
+    <div style="color: #ff6b6b; font-weight: bold; margin-top: 12px;">class TrainingWeekPlan(BaseModel):</div>
+    <div style="padding-left: 16px;">"""Тренировочный план на неделю"""</div>
+    <div style="padding-left: 16px;">week_phase: Literal["base", "build", "peak", "race", "recovery"]</div>
+    <div style="padding-left: 16px;">weekly_volume_km: float</div>
+    <div style="padding-left: 16px;">total_sessions: int</div>
+    <div style="padding-left: 16px;">long_run_day: str <span style="color: #555;"># "sunday"</span></div>
+    <div style="padding-left: 16px;">workouts: list[PlannedWorkout]</div>
+    <div style="padding-left: 16px;">nutrition_strategy: str</div>
+    <div style="padding-left: 16px;">key_focus: str <span style="color: #555;"># "На этой неделе фокус — темповый бег..."</span></div>
+    <div style="padding-left: 16px;">sources: list[Source]</div>
+
+    <div style="color: #ff6b6b; font-weight: bold; margin-top: 12px;">class PlannedWorkout(BaseModel):</div>
+    <div style="padding-left: 16px;">day: str <span style="color: #555;"># "monday"</span></div>
+    <div style="padding-left: 16px;">type: Literal["easy", "tempo", "interval", "long", "recovery", "rest"]</div>
+    <div style="padding-left: 16px;">title: str <span style="color: #555;"># "Темповый бег 8км"</span></div>
+    <div style="padding-left: 16px;">description: str</div>
+    <div style="padding-left: 16px;">target_hr_zone: int <span style="color: #555;"># 1-5</span></div>
+    <div style="padding-left: 16px;">target_pace: str <span style="color: #555;"># "5:30"</span></div>
+    <div style="padding-left: 16px;">distance_km: float</div>
+    <div style="padding-left: 16px;">duration_min: int</div>
+    <div style="padding-left: 16px;">warmup_min: int = 10</div>
+    <div style="padding-left: 16px;">cooldown_min: int = 10</div>
+    <div style="padding-left: 16px;">intervals: list[Interval] | None = None</div>
+
+    <div style="color: #ff6b6b; font-weight: bold; margin-top: 12px;">class PostWorkoutReview(BaseModel):</div>
+    <div style="padding-left: 16px;">"""Анализ прошедшей тренировки"""</div>
+    <div style="padding-left: 16px;">overall_rating: Literal["excellent", "good", "adequate", "poor"]</div>
+    <div style="padding-left: 16px;">pace_analysis: str <span style="color: #555;"># разбор темпа vs целевого</span></div>
+    <div style="padding-left: 16px;">hr_analysis: str <span style="color: #555;"># разбор пульса vs целевого</span></div>
+    <div style="padding-left: 16px;">errors: list[str] <span style="color: #555;"># ["Начал слишком быстро, первые 2км..."]</span></div>
+    <div style="padding-left: 16px;">improvements: list[str] <span style="color: #555;"># конкретные рекомендации</span></div>
+    <div style="padding-left: 16px;">next_workout_advice: str</div>
+    <div style="padding-left: 16px;">sources: list[Source]</div>
+
+    <div style="color: #ff6b6b; font-weight: bold; margin-top: 12px;">class Source(BaseModel):</div>
+    <div style="padding-left: 16px;">title: str</div>
+    <div style="padding-left: 16px;">url: str</div>
+    <div style="padding-left: 16px;">relevance: str <span style="color: #555;"># почему эта статья релевантна</span></div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+  <h3>RAG: Научная база знаний</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px;">
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 12px;">
+      <div style="color: #c084fc; font-weight: bold;">Индексация (один раз)</div>
+      <div style="color: #888; margin-top: 6px;">PubMed → поиск по ключевым темам:</div>
+      <div style="color: #888;">• HRV-guided training</div>
+      <div style="color: #888;">• marathon periodization</div>
+      <div style="color: #888;">• sleep & athletic performance</div>
+      <div style="color: #888;">• nutrition for endurance athletes</div>
+      <div style="color: #888; margin-top: 6px;">→ ChromaDB (эмбеддинги, файловая БД)</div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 6px; padding: 12px;">
+      <div style="color: #c084fc; font-weight: bold;">Запрос (при каждом анализе)</div>
+      <div style="color: #888; margin-top: 6px;">1. Формируем query из контекста</div>
+      <div style="color: #888;">2. ChromaDB.similarity_search(query, k=5)</div>
+      <div style="color: #888;">3. Если результатов < 3 → PubMed live</div>
+      <div style="color: #888;">4. Результаты → в контекст для LLM</div>
+      <div style="color: #888; margin-top: 6px;">→ Цитаты в каждой рекомендации</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+  <h3>Системный промпт (фрагмент)</h3>
+  <div style="font-family: monospace; font-size: 11px; background: #1a1a2e; border-radius: 6px; padding: 12px; color: #888; line-height: 1.6; border-left: 3px solid #c084fc;">
+    <div>Ты — строгий, но справедливый тренер по бегу на длинные дистанции.</div>
+    <div style="margin-top: 6px;">Принципы:</div>
+    <div>• Каждая рекомендация опирается на данные атлета и научные источники</div>
+    <div>• Если показатели восстановления низкие — снижай нагрузку, не игнорируй</div>
+    <div>• Указывай конкретные пульсовые зоны и темп для КАЖДОЙ тренировки</div>
+    <div>• Разбирай ошибки прямо и конкретно, без общих фраз</div>
+    <div>• Ссылайся на источники в формате: [1] Title — URL</div>
+    <div>• Не предлагай нагрузку, если HRV ниже нормы 3+ дней подряд</div>
+    <div>• Всегда учитывай фазу периодизации при планировании</div>
+  </div>
+</div>

@@ -1,0 +1,114 @@
+<h2>Цифровой Тренер — Обзор Концепции</h2>
+<p class="subtitle">Выберите архитектурный подход, который лучше соответствует вашим ожиданиям</p>
+
+<div class="section">
+  <h3>Что мы строим</h3>
+  <div class="mockup">
+    <div class="mockup-header">Архитектура системы</div>
+    <div class="mockup-body" style="padding: 20px; font-family: monospace; font-size: 13px; line-height: 1.6;">
+      <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+        <!-- Data Sources -->
+        <div style="border: 2px solid #4a9eff; border-radius: 8px; padding: 12px; min-width: 160px; background: rgba(74,158,255,0.05);">
+          <div style="color: #4a9eff; font-weight: bold; margin-bottom: 8px;">📊 Источники данных</div>
+          <div style="color: #aaa; font-size: 11px;">• Apple Health / Garmin / Whoop</div>
+          <div style="color: #aaa; font-size: 11px;">• Сон, пульс покоя, HRV</div>
+          <div style="color: #aaa; font-size: 11px;">• FatSecret (питание)</div>
+          <div style="color: #aaa; font-size: 11px;">• PubMed (наука)</div>
+        </div>
+
+        <!-- Arrow -->
+        <div style="display: flex; align-items: center; color: #666; font-size: 20px;">→</div>
+
+        <!-- Backend -->
+        <div style="border: 2px solid #50c878; border-radius: 8px; padding: 12px; min-width: 180px; background: rgba(80,200,120,0.05);">
+          <div style="color: #50c878; font-weight: bold; margin-bottom: 8px;">⚙️ Python Backend</div>
+          <div style="color: #aaa; font-size: 11px;">• FastAPI + SQLAlchemy</div>
+          <div style="color: #aaa; font-size: 11px;">• Celery (фоновые задачи)</div>
+          <div style="color: #aaa; font-size: 11px;">• PostgreSQL + Redis</div>
+          <div style="color: #aaa; font-size: 11px;">• LLM интеграция</div>
+        </div>
+
+        <!-- Arrow -->
+        <div style="display: flex; align-items: center; color: #666; font-size: 20px;">→</div>
+
+        <!-- AI Engine -->
+        <div style="border: 2px solid #ff6b6b; border-radius: 8px; padding: 12px; min-width: 180px; background: rgba(255,107,107,0.05);">
+          <div style="color: #ff6b6b; font-weight: bold; margin-bottom: 8px;">🧠 AI Тренер</div>
+          <div style="color: #aaa; font-size: 11px;">• LLM reasoning (Claude/GPT)</div>
+          <div style="color: #aaa; font-size: 11px;">• RAG: научная база знаний</div>
+          <div style="color: #aaa; font-size: 11px;">• Планирование тренировок</div>
+          <div style="color: #aaa; font-size: 11px;">• Анализ восстановления</div>
+        </div>
+
+        <!-- Arrow -->
+        <div style="display: flex; align-items: center; color: #666; font-size: 20px;">→</div>
+
+        <!-- Frontend -->
+        <div style="border: 2px solid #ffd700; border-radius: 8px; padding: 12px; min-width: 160px; background: rgba(255,215,0,0.05);">
+          <div style="color: #ffd700; font-weight: bold; margin-bottom: 8px;">🖥️ Web UI</div>
+          <div style="color: #aaa; font-size: 11px;">• Дашборд показателей</div>
+          <div style="color: #aaa; font-size: 11px;">• Тренировочный план</div>
+          <div style="color: #aaa; font-size: 11px;">• Рекомендации AI</div>
+          <div style="color: #aaa; font-size: 11px;">• Журнал тренировок</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Ключевые возможности</h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+    <div style="background: #1a1a2e; border-radius: 8px; padding: 14px;">
+      <div style="color: #4a9eff; font-weight: bold;">📋 Ежедневный анализ</div>
+      <div style="color: #888; font-size: 12px; margin-top: 4px;">Импорт данных сна, пульса, HRV. Автоматическая оценка восстановления и готовности к нагрузке.</div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 8px; padding: 14px;">
+      <div style="color: #50c878; font-weight: bold;">🥗 Анализ питания</div>
+      <div style="color: #888; font-size: 12px; margin-top: 4px;">Импорт из FatSecret. Расчёт макронутриентов, рекомендации по гидрации и дефицитам.</div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 8px; padding: 14px;">
+      <div style="color: #ff6b6b; font-weight: bold;">🏃 Персональные планы</div>
+      <div style="color: #888; font-size: 12px; margin-top: 4px;">Тренировки с целевым пульсом/темпом. Периодизация с учётом восстановления и целей.</div>
+    </div>
+    <div style="background: #1a1a2e; border-radius: 8px; padding: 14px;">
+      <div style="color: #ffd700; font-weight: bold;">🔬 Научная база</div>
+      <div style="color: #888; font-size: 12px; margin-top: 4px;">RAG по PubMed. Рекомендации с ссылками на исследования. Обоснование каждого совета.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top: 24px;">
+  <h3>Какой вид спорта / дисциплина?</h3>
+  <p class="subtitle">Это определит структуру тренировочных планов и метрики</p>
+  <div class="options" data-multiselect>
+    <div class="option" data-choice="running" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>Бег / Марафон</h3>
+        <p>Тренировки по пульсовым зонам, темп, объём, периодизация к гонкам</p>
+      </div>
+    </div>
+    <div class="option" data-choice="triathlon" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>Триатлон</h3>
+        <p>Мульти-спорт: плавание, велосипед, бег. Сложная периодизация</p>
+      </div>
+    </div>
+    <div class="option" data-choice="cycling" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content">
+        <h3>Велосипед</h3>
+        <p>Мощность (watts), FTP, пульсовые зоны, восстановительные заезды</p>
+      </div>
+    </div>
+    <div class="option" data-choice="general" onclick="toggleSelect(this)">
+      <div class="letter">D</div>
+      <div class="content">
+        <h3>Универсальный (поддержка нескольких)</h3>
+        <p>Гибкая система, поддерживающая несколько дисциплин одновременно</p>
+      </div>
+    </div>
+  </div>
+</div>
